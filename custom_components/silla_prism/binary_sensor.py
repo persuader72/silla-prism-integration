@@ -107,6 +107,16 @@ class PrismBinarySensor(PrismBaseEntity, BinarySensorEntity):
         """Triggered when value is expired."""
         self._attr_is_on = False
 
+    async def async_added_to_hass(self) -> None:
+        """Subscribe to mqtt."""
+        await self._subscribe_topic()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Unsubscribe from mqtt."""
+        _LOGGER.debug("async_will_remove_from_hass")
+        await super().async_will_remove_from_hass()
+        self.cleanup_expiration_trigger()
+
 
 class PrismErrorBinarySensor(PrismBinarySensor):
     """Prism error binary sensor entity."""
@@ -167,16 +177,6 @@ class PrismErrorBinarySensor(PrismBinarySensor):
             self._attr_is_on = True
 
         self.schedule_update_ha_state()
-
-    async def async_added_to_hass(self) -> None:
-        """Subscribe to mqtt."""
-        await self._subscribe_topic()
-
-    async def async_will_remove_from_hass(self) -> None:
-        """Unsubscribe from mqtt."""
-        _LOGGER.debug("async_will_remove_from_hass")
-        await super().async_will_remove_from_hass()
-        self.cleanup_expiration_trigger()
 
 
 class PrismEventBinarySensor(PrismBinarySensor):
